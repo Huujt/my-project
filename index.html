@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>智护青苗 | 青少年积极心理品质培育平台</title>
+  <meta name="description" content="智护青苗，向阳成长——Z世代青少年积极心理AI全链路培育平台">
+  <!-- 清新治愈绿色配色与自适应布局CSS -->
+  <style>
+    :root {
+      --primary-green: #54c48b;
+      --primary-green-light: #e6f7f0;
+      --primary-green-dark: #31946d;
+      --text-gray: #444;
+      --light-gray: #f7fdfb;
+      --accent: #338a5c;
+      --border-radius: 16px;
+      --transition: .2s;
+      --header-height: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+    }
+
+    body {
+      font-family: 'PingFang SC', 'Helvetica Neue', Helvetica, Arial, 'Microsoft YaHei', sans-serif;
+      color: var(--text-gray);
+      background: var(--light-gray);
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    header {
+      width: 100%;
+      height: var(--header-height);
+      background: var(--primary-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px 0 rgba(84,196,139,0.10);
+      position: fixed;
+      top: 0; left: 0; z-index: 1000;
+    }
+
+    .navbar {
+      width: 96%;
+      max-width: 1260px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .navbar-logo {
+      font-size: 1.35rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: var(--primary-green-dark);
+      background: linear-gradient(90deg, #48c275, #b5e7ca 40%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-right: 2rem;
+    }
+
+    .navbar-links {
+      display: flex;
+      gap: 2.2rem;
+    }
+
+    .navbar-links a {
+      font-size: 1rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      transition: background var(--transition), color var(--transition);
+      color: #fff;
+      font-weight: 500;
+      opacity: 0.96;
+    }
+    .navbar-links a:hover, .navbar-links a.active {
+      background: var(--primary-green-dark);
+      color: #fff;
+      opacity: 1;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #fff;
+    }
+
+    /* 首屏Banner部分 */
+    .banner {
+      width: 100%;
+      background: linear-gradient(165deg, #e6f7f0 65%, #b2ecc8 100%);
+      padding-top: calc(var(--header-height) + 32px);
+      padding-bottom: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .banner-slogan {
+      font-size: 1.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 1.3rem;
+      color: var(--primary-green-dark);
+      letter-spacing: 2px;
+    }
+    .banner-desc {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      opacity: 0.92;
+      font-weight: 400;
+    }
+    .banner-btn {
+      background: var(--primary-green);
+      color: #fff;
+      border: none;
+      padding: 0.9rem 2.2rem;
+      font-size: 1.13rem;
+      border-radius: 99px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 3px 16px 0 rgba(84,196,139,0.13);
+      transition: background var(--transition), transform var(--transition);
+      margin-top: 1rem;
+    }
+    .banner-btn:hover {
+      background: var(--primary-green-dark);
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    /* 功能模块区域 */
+    .features {
+      width: 96%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 50px 0 32px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+    .feature-card {
+      background: #fff;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 18px 0 rgba(84,196,139,0.07);
+      padding: 2.1rem 1.4rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: box-shadow var(--transition), transform var(--transition);
+      cursor: pointer;
+      min-height: 225px;
+    }
+    .feature-card:hover {
+      box-shadow: 0 6px 24px 0 rgba(84,196,139,0.15);
+      transform: translateY(-3px) scale(1.03);
+    }
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1.1rem;
+      color: var(--primary-green-dark);
+      line-height: 1;
+    }
+    .feature-title {
+      font-size: 1.17rem;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+      color: var(--accent);
+    }
+    .feature-desc {
+      font-size: 1rem;
+      color: #518167;
+      margin-bottom: 1.1rem;
+      min-height: 48px;
+      opacity: 0.93;
+    }
+    .feature-action {
+      margin-top: auto;
+      background: var(--primary-green);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 20px;
+      font-size: .98rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background var(--transition);
+    }
+    .feature-action:hover{
+      background: var(--primary-green-dark);
+    }
+
+    /* 底部 footer */
+    footer {
+      margin-top: 40px;
+      background: #e6f7f0;
+      color: var(--primary-green-dark);
+      text-align: center;
+      font-size: 1rem;
+      padding: 35px 0 17px;
+      border-radius: 2rem 2rem 0 0;
+      letter-spacing: 1px;
+    }
+    .footer-partners {
+      margin-bottom: 7px;
+      font-size: .96rem;
+      color: #54c48b;
+    }
+    .footer-copyright {
+      font-size: .94rem;
+      opacity: 0.8;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 900px) {
+      .features {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.3rem;
+      }
+      .feature-card {
+        min-height: 210px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        height: 54px;
+      }
+      .navbar {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .navbar-links {
+        flex-direction: column;
+        position: fixed;
+        top: 54px; right: 0;
+        background: var(--primary-green);
+        box-shadow: -2px 7px 26px 0 rgba(84,196,139,0.07);
+        min-width: 145px;
+        padding: 1.1rem 0;
+        gap: 1 .3rem;
+        border-radius: 0 0 0 21px;
+        transition: right .2s;
+        display: none;
+      }
+      .navbar-links.show {
+        display: flex;
+      }
+      .mobile-menu-btn {
+        display: block;
+      }
+      .banner {
+        padding-top: 80px;
+        padding-bottom: 38px;
+      }
+      .features {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding-top: 30px;
+      }
+      .feature-card {
+        min-height: 180px;
+        padding: 1.6rem 1rem 1rem;
+      }
+      footer {
+        padding: 21px 0 12px;
+        border-radius: 1.1rem 1.1rem 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header>
+    <nav class="navbar">
+      <span class="navbar-logo">智护青苗</span>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="展开导航">&#9776;</button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="#home" class="active">首页</a>
+        <a href="#assessment">AI心理测评</a>
+        <a href="#peer">朋辈AI陪伴</a>
+        <a href="#growth">成长打卡</a>
+        <a href="#about">关于我们</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 首屏 Banner 区域 -->
+    <section class="banner" id="home">
+      <div class="banner-slogan">
+        智护青苗，向阳成长<br>
+        <span style="font-size:1rem; font-weight:400; color:#338a5c;">Z世代青少年积极心理AI全链路培育平台</span>
+      </div>
+      <div class="banner-desc">
+        致力于为青少年打造一个可信赖、便捷温暖的心理成长空间，<br>融合AI测评、陪伴与成长 打造正向成长生态，让每一位青少年都能发现更好的自己。
+      </div>
+      <button class="banner-btn" onclick="goToSection('assessment')">立即开始测评</button>
+    </section>
+
+    <!-- 主要功能模块 -->
+    <section class="features">
+      <!-- 功能1：AI心理测评 -->
+      <div class="feature-card" onclick="goToSection('assessment')">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">AI心理测评</div>
+        <div class="feature-desc">
+          智能化心理测评，科学洞察心理特质和成长发展，全程AI守护，个性化报告反馈。
+        </div>
+        <button class="feature-action" onclick="event.stopPropagation();goToSection('assessment')">
+          去测评
+        </button>
+      </div>
+      <!-- 功能2：朋辈AI陪伴 -->
+      <div class="feature-card" onclick="goToSection('peer')">
+        <div class="feature-icon">🤝</div>
+        <div class="feature-title">朋辈AI陪伴</div>
+        <div class="feature-desc">
+          融合AI和真实体验的陪伴对话，帮助青少年舒缓压力，提升共情与社交能力。
+        </div>
+        <button class="feature-action" onclick="event.stopPropagation();goToSection('peer')">
+          开始陪伴
+        </button>
+      </div>
+      <!-- 功能3：成长打卡 -->
+      <div class="feature-card" onclick="goToSection('growth')">
+        <div class="feature-icon">🌱</div>
+        <div class="feature-title">成长打卡</div>
+        <div class="feature-desc">
+          打卡记录成长瞬间，设定目标与反思，实现习惯养成与自我激励。
+        </div>
+        <button class="feature-action" onclick="event.stopPropagation();goToSection('growth')">
+          去打卡
+        </button>
+      </div>
+      <!-- 功能4：关于我们 -->
+      <div class="feature-card" onclick="goToSection('about')">
+        <div class="feature-icon">🌟</div>
+        <div class="feature-title">关于我们</div>
+        <div class="feature-desc">
+          了解项目使命、团队愿景及合作伙伴，携手共建积极健康的青少年成长生态。
+        </div>
+        <button class="feature-action" onclick="event.stopPropagation();goToSection('about')">
+          了解更多
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页底信息 -->
+  <footer>
+    <div class="footer-partners">合作单位：叶绿素公益 | 青少年心理健康研究中心 | 智能应用实验室</div>
+    <div class="footer-copyright">
+      &copy; 2024 智护青苗（Chlorophyll Charity） | 青少年积极心理品质培育平台
+    </div>
+  </footer>
+
+  <!-- 移动端导航栏展开/收起、跳转逻辑等基础 JS -->
+  <script>
+    // 移动端导航展开收起
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navbarLinks');
+    menuBtn.addEventListener('click', function(e){
+      navLinks.classList.toggle('show');
+    });
+
+    // 点击导航栏收起菜单 (移动端)
+    Array.from(navLinks.getElementsByTagName('a')).forEach(link => {
+      link.addEventListener('click', function(){
+        if(window.innerWidth <= 640){
+          navLinks.classList.remove('show');
+        }
+      });
+    });
+
+    // 跳转逻辑预留接口
+    function goToSection(section){
+      // 可根据section选择不同跳转逻辑
+      // 目前锚点跳转+后续可接入实际页面/弹窗
+      if(['assessment', 'peer', 'growth', 'about'].includes(section)){
+        location.hash = '#' + section;
+        // TODO: 接入实际测评/陪伴/成长页面跳转接口
+        // 例如: window.location.href = '/assessment.html';
+      }else if(section === 'home'){
+        location.hash = '#home';
+      }
+    }
+
+    // 响应式导航栏active样式控制
+    window.addEventListener('hashchange', function(){
+      const hash = location.hash.replace('#','') || 'home';
+      Array.from(navLinks.getElementsByTagName('a')).forEach(a=>{
+        if(a.getAttribute('href').replace('#','') === hash){
+          a.classList.add('active');
+        }else{
+          a.classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+assessment.html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>AI积极心理品质测评 - 智护青苗</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 和首页一致的风格与颜色 -->
+    <style>
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            color: #2A4651;
+        }
+        .container {
+            max-width: 750px;
+            margin: 40px auto 30px;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 26px rgba(60,130,109,0.12);
+            padding: 36px 32px 48px 32px;
+        }
+        h1 {
+            color: #3e9270;
+            letter-spacing: 2px;
+            font-size: 2.3em;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .description {
+            text-align: center;
+            color: #4C5C68;
+            margin-bottom: 20px;
+            font-size: 1.09em;
+        }
+        form {
+            margin-top: 18px;
+        }
+        .question {
+            margin: 24px 0 0 0;
+            font-weight: 500;
+            border-bottom: 1px dashed #e2e7ee;
+            padding-bottom: 12px;
+        }
+        .likert {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0 0 0;
+            padding: 0 12px 0 12px;
+        }
+        .likert label {
+            flex: 1;
+            text-align: center;
+            font-size: 1.04em;
+            color: #4C5C68;
+        }
+        .likert input[type="radio"] {
+            width: 1.1em;
+            height: 1.1em;
+            margin: 0 auto 5px auto;
+            accent-color: #3e9270;
+        }
+        .submit-btn, .download-btn, .reset-btn {
+            background: linear-gradient(92deg,#68c1af 0,#3e9270 100%);
+            color: white;
+            border: none;
+            border-radius: 99px;
+            font-size: 1.12em;
+            padding: 14px 38px;
+            cursor: pointer;
+            margin-top: 32px;
+            margin-right: 13px;
+            transition: background 0.2s;
+        }
+        .reset-btn {
+            background: #f6f7fa;
+            color: #3e9270;
+            box-shadow: none;
+            border: 1.5px solid #3e9270;
+        }
+        .loader {
+            margin: 38px auto 18px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .lds-ring {
+            display: inline-block;
+            position: relative;
+            width: 64px;
+            height: 64px;
+        }
+        .lds-ring div {
+            box-sizing: border-box;
+            display: block;
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            margin: 8px;
+            border: 6px solid #3e9270;
+            border-radius: 50%;
+            animation: lds-ring 1.2s cubic-bezier(0.1, 0.7, 0.6, 1.2) infinite;
+            border-color: #3e9270 transparent transparent transparent;
+        }
+        .lds-ring div:nth-child(1) { animation-delay: -0.45s; }
+        .lds-ring div:nth-child(2) { animation-delay: -0.3s; }
+        .lds-ring div:nth-child(3) { animation-delay: -0.15s; }
+        @keyframes lds-ring {
+            0% { transform: rotate(0deg);}
+            100% { transform: rotate(360deg);}
+        }
+        .report {
+            background: #f6fbf9;
+            padding: 26px 23px 23px 26px;
+            border-radius: 14px;
+            margin: 26px 0;
+            box-shadow:0 0 6px 0 rgba(120,180,156,0.05);
+        }
+        .grade-badge {
+            display: inline-block;
+            background: linear-gradient(90deg,#79bbe6 10%,#bcf3d6 100%);
+            color: #146857;
+            font-weight: bold;
+            border-radius: 22px;
+            padding: 4px 16px;
+            margin: 0 7px;
+            font-size: 1em;
+        }
+        .assessment-summary {
+            margin-bottom: 16px;
+        }
+        @media (max-width: 750px) {
+            .container { padding: 13px 3vw 20px 3vw;}
+            .report { padding: 13px 2vw 20px 2vw;}
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-app">
+        <h1>AI积极心理品质测评</h1>
+        <div class="description">
+            欢迎参与「智护青苗」AI赋能的积极心理测评。请如实作答，测评将自动生成专属成长报告（和首页风格一致）。本测评共20题，五大维度，保护您的隐私。
+        </div>
+        <form id="assessment-form">
+            <div id="question-list"></div>
+            <button type="submit" class="submit-btn">提交并生成成长报告</button>
+            <button type="button" class="reset-btn" id="reset-btn">重置测评</button>
+        </form>
+        <div id="loader-box" style="display:none;">
+            <div class="loader">
+                <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
+                <span style="margin-top:13px;font-size:1.09em;color:#3e9270;">报告生成中，请稍候…</span>
+            </div>
+        </div>
+        <div id="result-box" style="display:none;">
+            <div class="assessment-summary"></div>
+            <div class="report" id="report-content"></div>
+            <button class="download-btn" id="download-pdf-btn">下载成长报告PDF</button>
+            <button class="reset-btn" id="redo-btn">重新测评</button>
+        </div>
+    </div>
+    <script>
+        // 题库与维度
+        const dimensions = [
+            { name: '情绪管理', key: 'emotion' },
+            { name: '人际社交', key: 'social' },
+            { name: '生命意义', key: 'meaning' },
+            { name: '学习动力', key: 'motivation' },
+            { name: '自我认同', key: 'identity' }
+        ];
+        // 每个维度4题，五维共20题
+        const questions = [
+            // 情绪管理
+            { text: "我遇到压力时，能主动调整自己的情绪。", dim: 'emotion' },
+            { text: "我能够冷静地面对挑战和突发事件。", dim: 'emotion' },
+            { text: "当我感到难过或焦虑时，能找到适合的方式舒缓自己。", dim: 'emotion' },
+            { text: "我觉得自己有能力控制和管理情绪变化。", dim: 'emotion' },
+            // 人际社交
+            { text: "我能主动与同学、朋友进行良好的沟通。", dim: 'social' },
+            { text: "我愿意倾听他人感受并给予支持。", dim: 'social' },
+            { text: "我觉得自己有可靠的朋友可以倾诉和求助。", dim: 'social' },
+            { text: "我能融入各类集体活动并乐于参与。", dim: 'social' },
+            // 生命意义
+            { text: "我觉得自己的生活有明确的目标。", dim: 'meaning' },
+            { text: "我能够看到生活中美好的事物和经历。", dim: 'meaning' },
+            { text: "我相信自己的人生有独特的价值。", dim: 'meaning' },
+            { text: "我愿意主动探索和思考人生的意义。", dim: 'meaning' },
+            // 学习动力
+            { text: "我愿意主动尝试新的学习方法。", dim: 'motivation' },
+            { text: "我能在人生和学习上设定目标并付诸行动。", dim: 'motivation' },
+            { text: "遇到困难时，我会坚持努力，不轻易放弃。", dim: 'motivation' },
+            { text: "我觉得学习能够带来成长和满足感。", dim: 'motivation' },
+            // 自我认同
+            { text: "我能够欣赏自己，接纳自己的不完美。", dim: 'identity' },
+            { text: "我了解自己的优点和需要提升的地方。", dim: 'identity' },
+            { text: "我相信自己有能力实现目标和梦想。", dim: 'identity' },
+            { text: "我觉得自己是值得被尊重和肯定的人。", dim: 'identity' },
+        ];
+
+        // 李克特量表分数文本
+        const likertLabels = ['1<br>完全不符合', '2', '3', '4', '5<br>非常符合'];
+
+        // 渲染题目
+        function renderQuestions() {
+            const listDiv = document.getElementById('question-list');
+            listDiv.innerHTML = '';
+            questions.forEach((q, idx) => {
+                let qDiv = document.createElement('div');
+                qDiv.className = 'question';
+                qDiv.innerHTML = `<span style="color:#41977b;">[${dimensions.find(d=>d.key===q.dim).name}]</span> ${idx + 1}. ${q.text}`;
+                let likertDiv = document.createElement('div');
+                likertDiv.className = 'likert';
+                for(let i = 1; i <= 5; i++) {
+                    let inputId = `q${idx}_op${i}`;
+                    let label = document.createElement("label");
+                    label.innerHTML = `<input type="radio" name="q${idx}" id="${inputId}" value="${i}" required> ${likertLabels[i-1]}`;
+                    likertDiv.appendChild(label);
+                }
+                qDiv.appendChild(likertDiv);
+                listDiv.appendChild(qDiv);
+            });
+        }
+        renderQuestions();
+
+        // 表单提交（测评分数 + GPT-4o生成报告）
+        const form = document.getElementById('assessment-form');
+        let scores, reportText, gradeLevel;
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            scores = calcScores();
+            if(!scores) {
+                alert('请回答全部题目，谢谢！');
+                return;
+            }
+            // 隐藏表单，显示加载动画
+            form.style.display = "none";
+            document.getElementById('loader-box').style.display = "block";
+            // 生成成长报告
+            await generateGrowthReport(scores);
+        });
+
+        // 计分方法
+        function calcScores() {
+            let res = {};
+            for(let d of dimensions) res[d.key] = 0;
+            let total = 0;
+            for (let i = 0; i < questions.length; ++i) {
+                let val = form["q"+i].value;
+                if (!val) return null;
+                res[questions[i].dim] += parseInt(val);
+                total += parseInt(val);
+            }
+            res["total"] = total;
+            // 划分等级(每题5分，总分100)
+            // >= 80: 积极成长型 | 60-79: 潜力提升型 | <=59: 重点关注型
+            if (total >= 80) res["grade"] = "积极成长型";
+            else if (total >= 60) res["grade"] = "潜力提升型";
+            else res["grade"] = "重点关注型";
+            return res;
+        }
+
+        // loading&结果部分的按钮
+        document.getElementById("redo-btn").onclick = function() {
+            document.getElementById('result-box').style.display = "none";
+            form.style.display = "";
+            window.scrollTo(0,0);
+            form.reset();
+        };
+        document.getElementById("reset-btn").onclick = function() {
+            form.reset();
+        };
+
+        // 生成成长报告（调用GPT-4o）
+        async function generateGrowthReport(scores) {
+            // 组装 Prompt
+            let msg = `你是一名和青少年沟通风格温暖、善于用积极语言的心理成长指导师。请围绕以下心理测评结果，输出不少于1000字的专属成长报告（随时保持正向，不使用消极或负面词语），结构包括：
+- 各维度详尽分析
+- 个人优势亮点
+- 具体提升建议
+- 推荐匹配的线下成长活动（体现"智护青苗"实践体系）
+
+评测维度和分值如下：
+
+情绪管理（${scores.emotion}）
+人际社交（${scores.social}）
+生命意义（${scores.meaning}）
+学习动力（${scores.motivation}）
+自我认同（${scores.identity}）
+总分（${scores.total}），等级（${scores.grade}）
+
+以鼓励、温暖、乐观的语气输出全文，可适当用emoji点缀，结尾以“未来可期，与你同行！”收尾。
+
+【注意】不用负面、否定、忧虑词汇。`;
+
+            try {
+                // ***在此处填入你的OpenAI API Key***
+                const OPENAI_KEY = ""; // ← 填写你的OpenAI API Key
+                if (!OPENAI_KEY) {
+                    alert("请先在代码里填写您的OpenAI API Key");
+                    showEmptyResult();
+                    return;
+                }
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + OPENAI_KEY
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-4o",
+                        messages: [{ role: "user", content: msg }],
+                        temperature: 0.92,
+                        max_tokens: 2048
+                    })
+                });
+                if(!response.ok) throw new Error("API请求失败："+response.status);
+                const data = await response.json();
+                reportText = data.choices[0].message.content;
+                gradeLevel = scores.grade;
+                showResult(scores, reportText);
+            } catch (err) {
+                showEmptyResult();
+                alert("生成报告失败："+err.message);
+            }
+        }
+
+        function showResult(scores, reportText) {
+            document.getElementById('loader-box').style.display = "none";
+            let summaryBox = document.querySelector('.assessment-summary');
+            summaryBox.innerHTML = `
+                <span style="color:#3e9270;font-weight:bold;font-size:1.1em;">测评总分：${scores.total}</span>
+                <span class="grade-badge">${scores.grade}</span>
+                <br/>
+                <span style="color:#2a4651;">五大维度得分：<span style="color:#41977b;">情绪管理</span> ${scores.emotion}，<span style="color:#41977b;">人际社交</span> ${scores.social}，<span style="color:#41977b;">生命意义</span> ${scores.meaning}，<span style="color:#41977b;">学习动力</span> ${scores.motivation}，<span style="color:#41977b;">自我认同</span> ${scores.identity}</span>`;
+            // 支持 Markdown 转换
+            document.getElementById('report-content').innerHTML = mdToHtml(reportText);
+            document.getElementById('result-box').style.display = "";
+            // 滚动至报告
+            setTimeout(()=> {
+                document.getElementById("main-app").scrollIntoView({behavior:"smooth"});
+            }, 250);
+        }
+
+        // loading失败、无报告时
+        function showEmptyResult() {
+            document.getElementById('loader-box').style.display = "none";
+            document.getElementById('result-box').style.display = "";
+            document.querySelector('.assessment-summary').innerHTML = "";
+            document.getElementById('report-content').innerHTML = "生成报告失败，请检查API Key后重试。";
+        }
+
+        // 下载PDF（使用 jsPDF）
+        document.getElementById('download-pdf-btn').addEventListener('click', async () => {
+            await generatePDF();
+        });
+
+        // Markdown转HTML（可替换/自行集成marked.js如需更复杂Markdown）
+        function mdToHtml(md) {
+            // 简易转换
+            return md
+                .replace(/\\n/g, "<br>")
+                .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+                .replace(/\*(.*?)\*/g, "<i>$1</i>")
+                .replace(/```([\s\S]*?)```/g, "<pre>$1</pre>")
+                .replace(/^- (.*)$/gm, "• $1<br>")
+                .replace(/#/g, "") // 去掉#
+        }
+
+        // jsPDF生成PDF
+        async function generatePDF() {
+            // 动态加载 jsPDF
+            if (!window.jspdf) {
+                let script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                document.head.appendChild(script);
+                await new Promise(res => { script.onload = res; });
+            }
+            const { jsPDF } = window.jspdf;
+
+            let doc = new jsPDF({
+                orientation: 'p',
+                unit: 'pt',
+                format: 'a4'
+            });
+
+            let name = "AI积极心理成长报告";
+            let baseY = 62, line = 22, pageHeight = 842, margin=38, y=baseY;
+
+            // 报告头
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(23);
+            doc.setTextColor(49, 151, 123);
+            doc.text(name, margin, y);
+            y += 32;
+
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(80, 80, 80);
+            doc.text(`总分：${scores.total}  等级：${scores.grade}`, margin, y);
+            y += 18;
+            doc.text(`情绪管理：${scores.emotion} 人际社交：${scores.social} 生命意义：${scores.meaning} 学习动力：${scores.motivation} 自我认同：${scores.identity}`, margin, y);
+            y += 30;
+
+            // 正文段落（简单去除html标签/emoji原样保留）
+            let report = document.getElementById('report-content').innerText || "";
+            const para = report.replace(/\r/g, '').split('\n');
+            doc.setFontSize(13);
+            doc.setTextColor(44, 70, 81);
+            para.forEach(str => {
+                let wrapped = doc.splitTextToSize(str, 510);
+                for(const w of wrapped) {
+                    if(y>pageHeight-50){ doc.addPage(); y=baseY;}
+                    doc.text(w, margin, y);
+                    y+=line;
+                }
+                y+=2;
+            });
+            // 页尾LOGO/水印
+            doc.setFontSize(11);
+            doc.setTextColor(140,190,170);
+            doc.text("智护青苗AI成长报告 - Powered by GPT-4o", margin, pageHeight-24);
+            doc.save(name + ".pdf");
+        }
+    </script>
+</body>
+</html>
